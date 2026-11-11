@@ -1,0 +1,47 @@
+services:
+  app:
+    build: .
+    container_name: news-site
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+
+  db:
+    image: postgres:17-alpine
+    container_name: news-site-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: news_site
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: local_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laravel -d news_site"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgweb:
+      image: sosedoff/pgweb:latest
+      container_name: news-site-pgweb
+      restart: unless-stopped
+      ports:
+          - "127.0.0.1:8081:8081"
+      command:
+          - "--bind=0.0.0.0"
+          - "--listen=8081"
+          - "--url=postgres://laravel:local_password@db:5432/news_site?sslmode=disable"
+      depends_on:
+          db:
+              condition: service_healthy
+volumes:
+  vendor:
+  postgres_data:
