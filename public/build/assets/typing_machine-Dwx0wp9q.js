@@ -1,0 +1,1 @@
+function e(e,t,n=50,r){let i=0,a=document.getElementById(e);function o(){i<t.length?(a.innerHTML+=t.charAt(i),i++,setTimeout(o,n)):r&&r()}o()}document.addEventListener(`DOMContentLoaded`,function(){e(`typing-title`,`Добро пожаловать на Fresh News!`,40,function(){e(`typing-text`,`Ваш источник свежих новостей каждый день.`,30)})});
