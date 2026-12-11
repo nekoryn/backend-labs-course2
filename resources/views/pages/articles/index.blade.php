@@ -12,9 +12,11 @@
     <main class="flex-1 p-4 sm:p-8 max-w-4xl mx-auto w-full">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Список новостей</h1>
-            <a href="{{ route('articles.create') }}" class="px-4 py-2 rounded-xl bg-primary text-primary-content hover:opacity-90 font-medium text-sm transition-all shadow-md">
-                + Добавить новость
-            </a>
+            @can('create', App\Models\Article::class)
+                <a href="{{ route('articles.create') }}" class="px-4 py-2 rounded-xl bg-primary text-primary-content hover:opacity-90 font-medium text-sm transition-all shadow-md">
+                    + Добавить новость
+                </a>
+            @endcan
         </div>
 
         @if(session('success'))
@@ -43,16 +45,20 @@
                             <a href="{{ route('articles.comments.index', $article) }}" class="px-3 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-medium transition-all">
                                 Комментарии
                             </a>
-                            <a href="{{ route('articles.edit', $article) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">
-                                Редактировать
-                            </a>
-                            <form action="{{ route('articles.destroy', $article) }}" method="POST" onsubmit="return confirm('Точно удалить эту статью?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="px-3 py-1 rounded-lg bg-error/10 hover:bg-error hover:text-error-content text-error text-xs font-medium transition-all">
-                                    Удалить
-                                </button>
-                            </form>
+                            @can('update', $article)
+                                <a href="{{ route('articles.edit', $article) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">
+                                    Редактировать
+                                </a>
+                            @endcan
+                            @can('delete', $article)
+                                <form action="{{ route('articles.destroy', $article) }}" method="POST" onsubmit="return confirm('Точно удалить эту статью?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="px-3 py-1 rounded-lg bg-error/10 hover:bg-error hover:text-error-content text-error text-xs font-medium transition-all">
+                                        Удалить
+                                    </button>
+                                </form>
+                            @endcan
                         </div>
                     </div>
                 </div>

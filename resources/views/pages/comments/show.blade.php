@@ -23,16 +23,20 @@
                 <span class="text-xs text-base-content/50">{{ $comment->created_at->format('d.m.Y H:i') }}</span>
 
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('articles.comments.edit', [$article, $comment]) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">
-                        Редактировать
-                    </a>
-                    <form action="{{ route('articles.comments.destroy', [$article, $comment]) }}" method="POST" onsubmit="return confirm('Точно удалить этот комментарий?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="px-3 py-1 rounded-lg bg-error/10 hover:bg-error hover:text-error-content text-error text-xs font-medium transition-all">
-                            Удалить
-                        </button>
-                    </form>
+                    @can('update', $comment)
+                        <a href="{{ route('articles.comments.edit', [$article, $comment]) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">
+                            Редактировать
+                        </a>
+                    @endcan
+                    @can('delete', $comment)
+                        <form action="{{ route('articles.comments.destroy', [$article, $comment]) }}" method="POST" onsubmit="return confirm('Точно удалить этот комментарий?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="px-3 py-1 rounded-lg bg-error/10 hover:bg-error hover:text-error-content text-error text-xs font-medium transition-all">
+                                Удалить
+                            </button>
+                        </form>
+                    @endcan
                 </div>
             </div>
         </article>

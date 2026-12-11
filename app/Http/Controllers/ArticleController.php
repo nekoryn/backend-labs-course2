@@ -2,25 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Article;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ArticleController extends Controller
 {
-    public function index() 
+    public function index(): View
     {
+        Gate::authorize('viewAny', Article::class);
+
         $articles = Article::latest()->paginate(5);
+
         return view('pages.articles.index', compact('articles'));
     }
 
-    public function create() 
+    public function create(): View
     {
+        Gate::authorize('create', Article::class);
+
         return view('pages.articles.create');
     }
 
-    public function store(Request $req) 
+    public function store(Request $request): RedirectResponse
     {
-        $validated = $req->validate([
+        Gate::authorize('create', Article::class);
+
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
         ]);
@@ -28,25 +38,31 @@ class ArticleController extends Controller
         Article::create([
             'title' => $validated['title'],
             'content' => $validated['content'],
-            'is_published' => $req->has('is_published'),
+            'is_published' => $request->has('is_published'),
         ]);
 
         return redirect()->route('articles.index')->with('success', 'Статья успешно создана!');
     }
 
-    public function show(Article $article)
+    public function show(Article $article): View
     {
+        Gate::authorize('view', $article);
+
         return view('pages.articles.show', compact('article'));
     }
 
-    public function edit(Article $article)
+    public function edit(Article $article): View
     {
+        Gate::authorize('update', $article);
+
         return view('pages.articles.edit', compact('article'));
     }
 
-    public function update(Request $req, Article $article)
+    public function update(Request $request, Article $article): RedirectResponse
     {
-        $validated = $req->validate([
+        Gate::authorize('update', $article);
+
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
         ]);
@@ -54,15 +70,18 @@ class ArticleController extends Controller
         $article->update([
             'title' => $validated['title'],
             'content' => $validated['content'],
-            'is_published' => $req->has('is_published'),
+            'is_published' => $request->has('is_published'),
         ]);
 
         return redirect()->route('articles.index')->with('success', 'Статья успешно обновлена!');
     }
 
-    public function destroy(Article $article) 
+    public function destroy(Article $article): RedirectResponse
     {
+        Gate::authorize('delete', $article);
+
         $article->delete();
+
         return redirect()->route('articles.index')->with('success', 'Статья успешно удалена!');
     }
 }
