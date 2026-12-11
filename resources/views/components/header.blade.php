@@ -7,6 +7,20 @@
                 <li><a href="/about" class="hover:text-primary transition-colors duration-100 active:text-secondary">О нас</a></li>
                 <li><a href="/contacts" class="hover:text-primary transition-colors duration-100 active:text-secondary">Контакты</a></li>
                 <li><a href="/articles" class="hover:text-primary transition-colors duration-100 active:text-secondary">Статьи</a></li>
+                @guest
+                    <li><a href="{{ route('login') }}" class="hover:text-primary transition-colors duration-100 active:text-secondary">Вход</a></li>
+                    <li><a href="{{ route('signin.form') }}" class="hover:text-primary transition-colors duration-100 active:text-secondary">Регистрация</a></li>
+                @else
+                    <li class="text-base-content/70">{{ Auth::user()->name }}</li>
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="hover:text-primary transition-colors duration-100 active:text-secondary">
+                                Выйти
+                            </button>
+                        </form>
+                    </li>
+                @endguest
             </ul>
         </nav>
     </div>

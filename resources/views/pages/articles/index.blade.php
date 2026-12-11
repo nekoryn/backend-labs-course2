@@ -40,6 +40,9 @@
                         <span class="text-xs text-base-content/50">{{ $article->created_at->format('d.m.Y H:i') }}</span>
                         
                         <div class="flex items-center gap-2">
+                            <a href="{{ route('articles.comments.index', $article) }}" class="px-3 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-medium transition-all">
+                                Комментарии
+                            </a>
                             <a href="{{ route('articles.edit', $article) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">
                                 Редактировать
                             </a>
