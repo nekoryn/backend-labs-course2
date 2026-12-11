@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,12 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
-        User::create($validated);
+        $readerRole = Role::where('name', Role::READER)->firstOrFail();
+
+        User::create([
+            ...$validated,
+            'role_id' => $readerRole->id,
+        ]);
 
         return redirect()->route('login')
             ->with('success', 'Регистрация прошла успешно! Теперь вы можете войти.');

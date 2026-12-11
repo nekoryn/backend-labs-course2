@@ -19,9 +19,11 @@
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Комментарии</h1>
                 <p class="text-base-content/70 mt-1">{{ $article->title }}</p>
             </div>
-            <a href="{{ route('articles.comments.create', $article) }}" class="px-4 py-2 rounded-xl bg-primary text-primary-content hover:opacity-90 font-medium text-sm transition-all shadow-md">
-                + Добавить комментарий
-            </a>
+            @can('create-comment')
+                <a href="{{ route('articles.comments.create', $article) }}" class="px-4 py-2 rounded-xl bg-primary text-primary-content hover:opacity-90 font-medium text-sm transition-all shadow-md">
+                    + Добавить комментарий
+                </a>
+            @endcan
         </div>
 
         @if (session('success'))
@@ -42,16 +44,20 @@
                             <a href="{{ route('articles.comments.show', [$article, $comment]) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">
                                 Открыть
                             </a>
-                            <a href="{{ route('articles.comments.edit', [$article, $comment]) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">
-                                Редактировать
-                            </a>
-                            <form action="{{ route('articles.comments.destroy', [$article, $comment]) }}" method="POST" onsubmit="return confirm('Точно удалить этот комментарий?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="px-3 py-1 rounded-lg bg-error/10 hover:bg-error hover:text-error-content text-error text-xs font-medium transition-all">
-                                    Удалить
-                                </button>
-                            </form>
+                            @can('update', $comment)
+                                <a href="{{ route('articles.comments.edit', [$article, $comment]) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">
+                                    Редактировать
+                                </a>
+                            @endcan
+                            @can('delete', $comment)
+                                <form action="{{ route('articles.comments.destroy', [$article, $comment]) }}" method="POST" onsubmit="return confirm('Точно удалить этот комментарий?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="px-3 py-1 rounded-lg bg-error/10 hover:bg-error hover:text-error-content text-error text-xs font-medium transition-all">
+                                        Удалить
+                                    </button>
+                                </form>
+                            @endcan
                         </div>
                     </div>
                 </article>
