@@ -10,6 +10,12 @@
     <x-header></x-header>
 
     <main class="flex-1 container mx-auto px-4 py-8">
+        @if (session('success'))
+            <div class="mb-6 p-4 rounded-xl bg-success/10 border border-success/25 text-success text-sm">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <div class="bg-base-300 p-6 sm:p-8 w-full max-w-md flex flex-col justify-between rounded-2xl shadow-lg border border-base-300/50 mx-auto mb-2">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight" id="typing-title"></h1>

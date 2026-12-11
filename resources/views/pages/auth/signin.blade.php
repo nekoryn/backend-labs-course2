@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Регистрация — Fresh News</title>
-    @vite(['resources/css/app.css', 'resources/js/signin_submit.js'])
+    @vite('resources/css/app.css')
 </head>
 <body class="h-full flex flex-col min-h-screen bg-base-100 text-base-content">
     <x-header></x-header>
@@ -27,7 +27,7 @@
             @endif
 
 
-            <form id="signin_form" action="{{ route('signin.submit') }}" method="POST" class="space-y-4">
+            <form action="{{ route('signin.submit') }}" method="POST" class="space-y-4">
                 @csrf
                 
                 <div>
@@ -52,21 +52,35 @@
                 
                 <div>
                     <label for="password" class="block text-sm font-medium mb-1.5">Пароль</label>
-                    <input type="password" 
-                            id="password" 
-                            name="password" 
+                    <input type="password"
+                            id="password"
+                            name="password"
+                            autocomplete="new-password"
                             required
                             class="w-full px-4 py-2.5 rounded-xl bg-base-100 border border-base-300/50 focus:outline-none focus:ring-2 focus:ring-primary text-sm transition-all duration-200">
                 </div>
 
-                <div id="result-message" style="margin-top: 15px;"></div>
-                
+                <div>
+                    <label for="password_confirmation" class="block text-sm font-medium mb-1.5">Подтверждение пароля</label>
+                    <input type="password"
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            autocomplete="new-password"
+                            required
+                            class="w-full px-4 py-2.5 rounded-xl bg-base-100 border border-base-300/50 focus:outline-none focus:ring-2 focus:ring-primary text-sm transition-all duration-200">
+                </div>
+
                 <div class="pt-2">
                     <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-primary text-primary-content hover:opacity-90 font-medium text-sm transition-all duration-200 shadow-md">
                         Зарегистрироваться
                     </button>
                 </div>
             </form>
+
+            <p class="text-sm text-base-content/70 text-center mt-6">
+                Уже есть аккаунт?
+                <a href="{{ route('login') }}" class="text-primary hover:underline">Войти</a>
+            </p>
         </div>
     </main>
 
