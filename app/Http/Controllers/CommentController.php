@@ -15,7 +15,7 @@ class CommentController extends Controller
     {
         Gate::authorize('viewAny', Comment::class);
 
-        $comments = $article->comments()->latest()->paginate(10);
+        $comments = $article->comments()->with('author')->latest()->paginate(10);
 
         return view('pages.comments.index', compact('article', 'comments'));
     }
@@ -35,7 +35,10 @@ class CommentController extends Controller
             'content' => 'required|string',
         ]);
 
-        $article->comments()->create($validated);
+        $article->comments()->create([
+            ...$validated,
+            'user_id' => $request->user()->id,
+        ]);
 
         return redirect()
             ->route('articles.comments.index', $article)
@@ -45,6 +48,8 @@ class CommentController extends Controller
     public function show(Article $article, Comment $comment): View
     {
         Gate::authorize('view', $comment);
+
+        $comment->load('author');
 
         return view('pages.comments.show', compact('article', 'comment'));
     }

@@ -1,7 +1,6 @@
 services:
   app:
     build: .
-    container_name: news-site
     working_dir: /var/www/html
     volumes:
       - .:/var/www/html
@@ -15,7 +14,6 @@ services:
 
   db:
     image: postgres:17-alpine
-    container_name: news-site-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: news_site
@@ -31,7 +29,6 @@ services:
 
   pgweb:
       image: sosedoff/pgweb:latest
-      container_name: news-site-pgweb
       restart: unless-stopped
       ports:
           - "127.0.0.1:8081:8081"

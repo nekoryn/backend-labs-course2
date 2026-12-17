@@ -38,7 +38,10 @@
                     <p class="text-base-content/80 text-sm sm:text-base whitespace-pre-wrap">{{ $comment->content }}</p>
 
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mt-4 pt-3 border-t border-base-content/10">
-                        <span class="text-xs text-base-content/50">{{ $comment->created_at->format('d.m.Y H:i') }}</span>
+                        <div class="text-xs text-base-content/50">
+                            <p class="font-medium text-base-content/70">{{ $comment->author?->name ?? 'Автор неизвестен' }}</p>
+                            <span>{{ $comment->created_at->format('d.m.Y H:i') }}</span>
+                        </div>
 
                         <div class="flex flex-wrap items-center gap-2">
                             <a href="{{ route('articles.comments.show', [$article, $comment]) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">

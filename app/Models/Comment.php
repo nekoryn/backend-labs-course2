@@ -13,11 +13,18 @@ class Comment extends Model
     use HasFactory;
 
     protected $fillable = [
+        'article_id',
+        'user_id',
         'content',
     ];
 
     public function article(): BelongsTo
     {
         return $this->belongsTo(Article::class);
+    }
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }
