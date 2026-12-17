@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\VeryLongJob;
 use App\Mail\ArticleCreated;
 use App\Models\Article;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class ArticleMailTest extends TestCase
@@ -21,15 +23,12 @@ class ArticleMailTest extends TestCase
         $this->withoutVite();
     }
 
-    public function test_creating_an_article_sends_a_notification_to_all_moderators(): void
+    public function test_creating_an_article_queues_a_notification_job(): void
     {
         Mail::fake();
+        Queue::fake();
 
-        $moderatorRole = Role::factory()->moderator()->create();
-        $moderators = User::factory()->count(2)->for($moderatorRole, 'role')->create();
-        $reader = User::factory()->for(Role::factory(), 'role')->create();
-
-        $response = $this->actingAs($moderators->first())
+        $response = $this->actingAs($this->moderator())
             ->post(route('articles.store'), [
                 'title' => 'Новая тестовая статья',
                 'content' => 'Содержимое новой статьи',
@@ -39,18 +38,16 @@ class ArticleMailTest extends TestCase
         $response->assertRedirect(route('articles.index'));
         $article = Article::where('title', 'Новая тестовая статья')->firstOrFail();
 
-        Mail::assertSentOnce(ArticleCreated::class);
-        Mail::assertSent(ArticleCreated::class, function (ArticleCreated $mail) use ($article, $moderators, $reader): bool {
-            return $mail->article->is($article)
-                && $mail->hasTo($moderators[0]->email)
-                && $mail->hasTo($moderators[1]->email)
-                && ! $mail->hasTo($reader->email);
+        Queue::assertPushed(VeryLongJob::class, function (VeryLongJob $job) use ($article): bool {
+            return $job->article->is($article);
         });
+        Mail::assertNothingSent();
     }
 
     public function test_notification_is_not_sent_when_article_validation_fails(): void
     {
         Mail::fake();
+        Queue::fake();
 
         $response = $this->actingAs($this->moderator())
             ->from(route('articles.create'))
@@ -60,12 +57,14 @@ class ArticleMailTest extends TestCase
 
         $response->assertSessionHasErrors('content');
         $this->assertDatabaseCount('articles', 0);
+        Queue::assertNothingPushed();
         Mail::assertNothingSent();
     }
 
     public function test_reader_cannot_create_an_article_or_send_a_notification(): void
     {
         Mail::fake();
+        Queue::fake();
 
         $reader = User::factory()->for(Role::factory(), 'role')->create();
 
@@ -77,6 +76,7 @@ class ArticleMailTest extends TestCase
             ->assertForbidden();
 
         $this->assertDatabaseCount('articles', 0);
+        Queue::assertNothingPushed();
         Mail::assertNothingSent();
     }
 

@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\ArticleCreated;
+use App\Jobs\VeryLongJob;
 use App\Models\Article;
-use App\Models\Role;
-use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Mail;
 
 class ArticleController extends Controller
 {
@@ -45,11 +42,7 @@ class ArticleController extends Controller
             'is_published' => $request->has('is_published'),
         ]);
 
-        $moderators = User::whereRelation('role', 'name', Role::MODERATOR)->get();
-
-        if ($moderators->isNotEmpty()) {
-            Mail::to($moderators)->send(new ArticleCreated($article));
-        }
+        VeryLongJob::dispatch($article);
 
         return redirect()->route('articles.index')->with('success', 'Статья успешно создана!');
     }
