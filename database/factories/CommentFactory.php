@@ -23,6 +23,21 @@ class CommentFactory extends Factory
             'article_id' => Article::factory(),
             'user_id' => User::factory(),
             'content' => $this->faker->paragraph(),
+            'is_approved' => false,
         ];
+    }
+
+    public function approved(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'is_approved' => true,
+        ]);
+    }
+
+    public function pending(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'is_approved' => false,
+        ]);
     }
 }

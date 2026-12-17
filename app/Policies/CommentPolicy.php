@@ -15,7 +15,9 @@ class CommentPolicy
 
     public function view(?User $user, Comment $comment): Response
     {
-        return Response::allow();
+        return $comment->is_approved
+            ? Response::allow()
+            : Response::denyAsNotFound();
     }
 
     public function update(User $user, Comment $comment): Response

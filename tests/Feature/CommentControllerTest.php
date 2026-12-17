@@ -26,10 +26,10 @@ class CommentControllerTest extends TestCase
         $otherArticle = Article::factory()->create();
         $author = User::factory()->create(['name' => 'Автор комментария']);
 
-        Comment::factory()->for($article)->for($author, 'author')->create([
+        Comment::factory()->approved()->for($article)->for($author, 'author')->create([
             'content' => 'Комментарий к нужной статье',
         ]);
-        Comment::factory()->for($otherArticle)->create([
+        Comment::factory()->approved()->for($otherArticle)->create([
             'content' => 'Комментарий к другой статье',
         ]);
 
@@ -97,11 +97,13 @@ class CommentControllerTest extends TestCase
                 'content' => 'Новый комментарий',
             ]);
 
-        $response->assertRedirect(route('articles.comments.index', $article));
+        $response->assertRedirect(route('articles.comments.index', $article))
+            ->assertSessionHas('success', 'Комментарий отправлен и ожидает модерации.');
         $this->assertDatabaseHas('comments', [
             'article_id' => $article->id,
             'user_id' => $reader->id,
             'content' => 'Новый комментарий',
+            'is_approved' => false,
         ]);
     }
 
@@ -142,7 +144,7 @@ class CommentControllerTest extends TestCase
     public function test_show_displays_the_comment_and_its_author(): void
     {
         $author = User::factory()->create(['name' => 'Иван Читатель']);
-        $comment = Comment::factory()->for($author, 'author')->create([
+        $comment = Comment::factory()->approved()->for($author, 'author')->create([
             'content' => 'Текст отдельного комментария',
         ]);
 
@@ -302,7 +304,7 @@ class CommentControllerTest extends TestCase
         $role = Role::factory()->create();
         $author = $this->reader($role);
         $otherReader = $this->reader($role);
-        $comment = Comment::factory()->for($author, 'author')->create();
+        $comment = Comment::factory()->approved()->for($author, 'author')->create();
         $editUrl = route('articles.comments.edit', [$comment->article, $comment]);
         $deleteMarker = 'Точно удалить этот комментарий?';
 

@@ -10,6 +10,9 @@
                 @can('create', App\Models\Article::class)
                     <li><a href="{{ route('articles.create') }}" class="hover:text-primary transition-colors duration-100 active:text-secondary">Создать новость</a></li>
                 @endcan
+                @can('moderate-comments')
+                    <li><a href="{{ route('comments.moderation.index') }}" class="hover:text-primary transition-colors duration-100 active:text-secondary">Модерация</a></li>
+                @endcan
                 @guest
                     <li><a href="{{ route('login') }}" class="hover:text-primary transition-colors duration-100 active:text-secondary">Вход</a></li>
                     <li><a href="{{ route('signin.form') }}" class="hover:text-primary transition-colors duration-100 active:text-secondary">Регистрация</a></li>

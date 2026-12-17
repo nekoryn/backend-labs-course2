@@ -15,7 +15,7 @@ class CommentController extends Controller
     {
         Gate::authorize('viewAny', Comment::class);
 
-        $comments = $article->comments()->with('author')->latest()->paginate(10);
+        $comments = $article->comments()->approved()->with('author')->latest()->paginate(10);
 
         return view('pages.comments.index', compact('article', 'comments'));
     }
@@ -42,7 +42,7 @@ class CommentController extends Controller
 
         return redirect()
             ->route('articles.comments.index', $article)
-            ->with('success', 'Комментарий успешно создан!');
+            ->with('success', 'Комментарий отправлен и ожидает модерации.');
     }
 
     public function show(Article $article, Comment $comment): View

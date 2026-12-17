@@ -38,5 +38,11 @@ class AuthServiceProvider extends ServiceProvider
                 ? Response::allow()
                 : Response::deny('Добавлять комментарии может только пользователь с ролью читателя.');
         });
+
+        Gate::define('moderate-comments', function (User $user): Response {
+            return $user->isModerator()
+                ? Response::allow()
+                : Response::deny('Модерировать комментарии может только модератор.');
+        });
     }
 }
