@@ -20,7 +20,10 @@
             <p class="text-base-content/80 whitespace-pre-wrap">{{ $comment->content }}</p>
 
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mt-6 pt-4 border-t border-base-content/10">
-                <span class="text-xs text-base-content/50">{{ $comment->created_at->format('d.m.Y H:i') }}</span>
+                <div class="text-xs text-base-content/50">
+                    <p class="font-medium text-base-content/70">{{ $comment->author?->name ?? 'Автор неизвестен' }}</p>
+                    <span>{{ $comment->created_at->format('d.m.Y H:i') }}</span>
+                </div>
 
                 <div class="flex items-center gap-2">
                     @can('update', $comment)

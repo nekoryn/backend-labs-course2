@@ -30,7 +30,9 @@
                 <div class="bg-base-300 p-5 rounded-2xl shadow-lg border border-base-300/50 flex flex-col justify-between">
                     <div>
                         <div class="flex justify-between items-start gap-4 mb-2">
-                            <h2 class="text-xl font-semibold">{{ $article->title }}</h2>
+                            <h2 class="text-xl font-semibold">
+                                <a href="{{ route('articles.show', $article) }}" class="hover:text-primary transition-colors">{{ $article->title }}</a>
+                            </h2>
                             <span class="text-xs px-2.5 py-1 rounded-lg {{ $article->is_published ? 'bg-success/20 text-success' : 'bg-warning/20 text-warning' }}">
                                 {{ $article->is_published ? 'Опубликовано' : 'Черновик' }}
                             </span>

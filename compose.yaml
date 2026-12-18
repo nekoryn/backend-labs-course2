@@ -1,7 +1,6 @@
 services:
   app:
     build: .
-    container_name: news-site
     working_dir: /var/www/html
     volumes:
       - .:/var/www/html
@@ -13,9 +12,21 @@ services:
         condition: service_healthy
     init: true
 
+  worker:
+    build: .
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+    command: ["php", "artisan", "queue:work", "database", "--queue=default", "--sleep=3", "--tries=3", "--timeout=60"]
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+
   db:
     image: postgres:17-alpine
-    container_name: news-site-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: news_site
@@ -31,7 +42,6 @@ services:
 
   pgweb:
       image: sosedoff/pgweb:latest
-      container_name: news-site-pgweb
       restart: unless-stopped
       ports:
           - "127.0.0.1:8081:8081"

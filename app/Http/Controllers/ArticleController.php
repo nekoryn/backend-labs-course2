@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\VeryLongJob;
 use App\Models\Article;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -35,11 +36,13 @@ class ArticleController extends Controller
             'content' => 'required|string',
         ]);
 
-        Article::create([
+        $article = Article::create([
             'title' => $validated['title'],
             'content' => $validated['content'],
             'is_published' => $request->has('is_published'),
         ]);
+
+        VeryLongJob::dispatch($article);
 
         return redirect()->route('articles.index')->with('success', 'Статья успешно создана!');
     }
