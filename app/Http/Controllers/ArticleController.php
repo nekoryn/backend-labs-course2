@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
+use App\Models\User;
+use App\Notifications\NewArticleNotification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 
 class ArticleController extends Controller
 {
@@ -45,6 +48,9 @@ class ArticleController extends Controller
 
         VeryLongJob::dispatch($article);
         NewArticleEvent::dispatch($article);
+
+        $readers = User::where('id', '!=', $request->user()->id)->get();
+        Notification::send($readers, new NewArticleNotification($article));
 
         return redirect()->route('articles.index')->with('success', 'Статья успешно создана!');
     }

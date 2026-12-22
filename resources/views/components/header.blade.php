@@ -17,6 +17,26 @@
                     <li><a href="{{ route('login') }}" class="hover:text-primary transition-colors duration-100 active:text-secondary">Вход</a></li>
                     <li><a href="{{ route('signin.form') }}" class="hover:text-primary transition-colors duration-100 active:text-secondary">Регистрация</a></li>
                 @else
+                    <li class="relative">
+                        @php($unreadNotifications = Auth::user()->unreadNotifications)
+                        <div class="dropdown dropdown-end">
+                            <div tabindex="0" role="button" class="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors duration-100">
+                                <span>Уведомления</span>
+                                <span class="badge badge-sm badge-primary">{{ $unreadNotifications->count() }}</span>
+                            </div>
+                            <ul tabindex="-1" class="dropdown-content menu bg-base-200 text-base-content rounded-box z-50 mt-3 w-72 p-2 shadow-lg max-h-96 overflow-y-auto">
+                                @forelse ($unreadNotifications as $notification)
+                                    <li>
+                                        <a href="{{ route('notifications.show', $notification->id) }}" class="text-sm whitespace-normal">
+                                            {{ $notification->data['title'] }}
+                                        </a>
+                                    </li>
+                                @empty
+                                    <li class="px-3 py-2 text-sm text-base-content/60">Нет непрочитанных уведомлений</li>
+                                @endforelse
+                            </ul>
+                        </div>
+                    </li>
                     <li class="text-base-content/70">{{ Auth::user()->name }}</li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST">
