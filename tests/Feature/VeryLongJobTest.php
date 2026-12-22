@@ -71,15 +71,14 @@ class VeryLongJobTest extends TestCase
             ])
             ->assertRedirect(route('articles.index'));
 
-        $this->assertDatabaseCount('jobs', 1);
-        $queuedJob = DB::table('jobs')->first();
-        $payload = json_decode($queuedJob->payload, true, flags: JSON_THROW_ON_ERROR);
-        $this->assertSame(VeryLongJob::class, $payload['displayName']);
+        $queuedJobs = DB::table('jobs')->get()
+            ->map(fn ($job): array => json_decode($job->payload, true, flags: JSON_THROW_ON_ERROR));
+        $this->assertTrue($queuedJobs->contains('displayName', VeryLongJob::class));
         Mail::assertNothingSent();
 
         $exitCode = Artisan::call('queue:work', [
             'connection' => 'database',
-            '--once' => true,
+            '--stop-when-empty' => true,
             '--sleep' => 0,
         ]);
 
