@@ -65,12 +65,11 @@ class VeryLongJobTest extends TestCase
         $moderator = User::factory()->for($moderatorRole, 'role')->create();
 
         $this->actingAs($moderator)
-            ->postJson(route('articles.store'), [
+            ->post(route('articles.store'), [
                 'title' => 'Статья для очереди',
                 'content' => 'Письмо должно отправиться через worker',
             ])
-            ->assertOk()
-            ->assertJson(['success' => 'Статья успешно создана!']);
+            ->assertRedirect(route('articles.index'));
 
         $queuedJobs = DB::table('jobs')->get()
             ->map(fn ($job): array => json_decode($job->payload, true, flags: JSON_THROW_ON_ERROR));

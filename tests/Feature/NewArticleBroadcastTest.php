@@ -50,13 +50,13 @@ class NewArticleBroadcastTest extends TestCase
         Event::fake([NewArticleEvent::class]);
 
         $response = $this->actingAs($this->moderator())
-            ->postJson(route('articles.store'), [
+            ->post(route('articles.store'), [
                 'title' => 'Статья с пуш-уведомлением',
                 'content' => 'Содержимое статьи',
                 'is_published' => '1',
             ]);
 
-        $response->assertOk()->assertJson(['success' => 'Статья успешно создана!']);
+        $response->assertRedirect(route('articles.index'));
         $article = Article::where('title', 'Статья с пуш-уведомлением')->firstOrFail();
 
         Event::assertDispatched(NewArticleEvent::class, fn (NewArticleEvent $event): bool => $event->article->is($article));
@@ -67,12 +67,11 @@ class NewArticleBroadcastTest extends TestCase
         Queue::fake();
 
         $this->actingAs($this->moderator())
-            ->postJson(route('articles.store'), [
+            ->post(route('articles.store'), [
                 'title' => 'Постановка рассылки в очередь',
                 'content' => 'Содержимое статьи',
             ])
-            ->assertOk()
-            ->assertJson(['success' => 'Статья успешно создана!']);
+            ->assertRedirect(route('articles.index'));
 
         Queue::assertPushed(BroadcastEvent::class);
     }
@@ -82,11 +81,11 @@ class NewArticleBroadcastTest extends TestCase
         Event::fake([NewArticleEvent::class]);
 
         $this->actingAs($this->moderator())
-            ->postJson(route('articles.store'), [
+            ->from(route('articles.create'))
+            ->post(route('articles.store'), [
                 'title' => 'Без содержимого',
             ])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('content');
+            ->assertSessionHasErrors('content');
 
         $reader = User::factory()->for(Role::factory(), 'role')->create();
         $this->actingAs($reader)

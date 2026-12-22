@@ -135,22 +135,21 @@ class CommentModerationTest extends TestCase
             ->assertSee('Ещё не проверенный комментарий');
     }
 
-    public function test_moderation_url_is_not_included_in_public_article_index(): void
+    public function test_moderation_navigation_link_is_available_only_to_moderators(): void
     {
         $moderationUrl = route('comments.moderation.index');
 
-        $this->getJson(route('articles.index'))
-            ->assertOk()
-            ->assertJsonMissing(['url' => $moderationUrl]);
+        $this->get(route('articles.index'))->assertDontSee($moderationUrl);
 
         $this->actingAs($this->reader())
-            ->getJson(route('articles.index'))
+            ->get(route('articles.index'))
             ->assertOk()
-            ->assertJsonMissing(['url' => $moderationUrl]);
+            ->assertDontSee($moderationUrl);
 
         $this->actingAs($this->moderator())
-            ->get($moderationUrl)
-            ->assertOk();
+            ->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee($moderationUrl);
     }
 
     private function reader(): User

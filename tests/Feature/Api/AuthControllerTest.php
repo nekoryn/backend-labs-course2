@@ -16,7 +16,7 @@ class AuthControllerTest extends TestCase
     {
         Role::factory()->create(['name' => Role::READER]);
 
-        $response = $this->postJson(route('signin.submit'), [
+        $response = $this->postJson(route('api.signin.submit'), [
             'name' => 'API Читатель',
             'email' => 'api-reader@example.com',
             'password' => 'secret123',
@@ -36,7 +36,7 @@ class AuthControllerTest extends TestCase
     {
         Role::factory()->create(['name' => Role::READER]);
 
-        $response = $this->postJson(route('signin.submit'), [
+        $response = $this->postJson(route('api.signin.submit'), [
             'name' => 'API Читатель',
             'email' => 'api-reader@example.com',
             'password' => 'secret123',
@@ -49,15 +49,15 @@ class AuthControllerTest extends TestCase
 
     public function test_signin_and_login_pages_return_successful_responses(): void
     {
-        $this->getJson(route('signin.form'))->assertOk();
-        $this->getJson(route('login'))->assertOk();
+        $this->getJson(route('api.signin.form'))->assertOk();
+        $this->getJson(route('api.login'))->assertOk();
     }
 
     public function test_login_with_valid_credentials_returns_token_for_protected_routes(): void
     {
         $user = User::factory()->for(Role::factory(), 'role')->create(['password' => 'secret123']);
 
-        $response = $this->postJson(route('login.submit'), [
+        $response = $this->postJson(route('api.login.submit'), [
             'email' => $user->email,
             'password' => 'secret123',
         ]);
@@ -69,26 +69,26 @@ class AuthControllerTest extends TestCase
         $token = $response->json('token');
         $this->assertIsString($token);
 
-        $this->withToken($token)->getJson(route('articles.create'))->assertForbidden();
+        $this->withToken($token)->getJson(route('api.articles.create'))->assertForbidden();
     }
 
     public function test_login_token_allows_access_to_moderator_only_routes(): void
     {
         $moderator = User::factory()->for(Role::factory()->moderator(), 'role')->create(['password' => 'secret123']);
 
-        $token = $this->postJson(route('login.submit'), [
+        $token = $this->postJson(route('api.login.submit'), [
             'email' => $moderator->email,
             'password' => 'secret123',
         ])->assertOk()->json('token');
 
-        $this->withToken($token)->getJson(route('articles.create'))->assertOk();
+        $this->withToken($token)->getJson(route('api.articles.create'))->assertOk();
     }
 
     public function test_login_with_wrong_password_returns_401_with_error_message(): void
     {
         $user = User::factory()->create(['password' => 'secret123']);
 
-        $response = $this->postJson(route('login.submit'), [
+        $response = $this->postJson(route('api.login.submit'), [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
@@ -103,7 +103,7 @@ class AuthControllerTest extends TestCase
         $user = User::factory()->create();
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        $this->withToken($token)->postJson(route('logout'))
+        $this->withToken($token)->postJson(route('api.logout'))
             ->assertOk()
             ->assertJson(['success' => 'Вы вышли из системы.']);
 
@@ -113,6 +113,6 @@ class AuthControllerTest extends TestCase
 
     public function test_logout_without_token_returns_401(): void
     {
-        $this->postJson(route('logout'))->assertUnauthorized();
+        $this->postJson(route('api.logout'))->assertUnauthorized();
     }
 }

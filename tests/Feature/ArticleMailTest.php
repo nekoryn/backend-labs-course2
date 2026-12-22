@@ -29,13 +29,13 @@ class ArticleMailTest extends TestCase
         Queue::fake();
 
         $response = $this->actingAs($this->moderator())
-            ->postJson(route('articles.store'), [
+            ->post(route('articles.store'), [
                 'title' => 'Новая тестовая статья',
                 'content' => 'Содержимое новой статьи',
                 'is_published' => '1',
             ]);
 
-        $response->assertOk()->assertJson(['success' => 'Статья успешно создана!']);
+        $response->assertRedirect(route('articles.index'));
         $article = Article::where('title', 'Новая тестовая статья')->firstOrFail();
 
         Queue::assertPushed(VeryLongJob::class, function (VeryLongJob $job) use ($article): bool {
@@ -50,11 +50,12 @@ class ArticleMailTest extends TestCase
         Queue::fake();
 
         $response = $this->actingAs($this->moderator())
-            ->postJson(route('articles.store'), [
+            ->from(route('articles.create'))
+            ->post(route('articles.store'), [
                 'title' => 'Статья без содержимого',
             ]);
 
-        $response->assertUnprocessable()->assertJsonValidationErrors('content');
+        $response->assertSessionHasErrors('content');
         $this->assertDatabaseCount('articles', 0);
         Queue::assertNothingPushed();
         Mail::assertNothingSent();
