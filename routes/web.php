@@ -39,7 +39,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->except(['index', 'show']);
 });
 
-Route::resource('/articles', ArticleController::class)->only(['index', 'show']);
+Route::resource('/articles', ArticleController::class)
+    ->only(['index', 'show'])
+    ->middleware('log.article.view');
 Route::resource('articles.comments', CommentController::class)
     ->scoped()
     ->only(['index', 'show']);
