@@ -50,15 +50,15 @@ class CommentControllerTest extends TestCase
         ]);
 
         $this->actingAs($reader)
-            ->get(route('articles.index'))
+            ->getJson(route('articles.index'))
             ->assertOk()
-            ->assertSee('Доступная статья');
+            ->assertJsonPath('articles.data.0.title', 'Доступная статья');
 
         $this->actingAs($reader)
-            ->get(route('articles.show', $article))
+            ->getJson(route('articles.show', $article))
             ->assertOk()
-            ->assertSee('Доступная статья')
-            ->assertSee('Полный текст статьи');
+            ->assertJsonPath('article.title', 'Доступная статья')
+            ->assertJsonPath('article.content', 'Полный текст статьи');
     }
 
     public function test_create_displays_the_comment_form_to_a_reader(): void
@@ -353,9 +353,9 @@ class CommentControllerTest extends TestCase
         $comment = Comment::factory()->for($article)->create();
 
         $response = $this->actingAs($this->moderator())
-            ->delete(route('articles.destroy', $article));
+            ->deleteJson(route('articles.destroy', $article));
 
-        $response->assertRedirect(route('articles.index'));
+        $response->assertOk()->assertJson(['success' => 'Статья успешно удалена!']);
         $this->assertDatabaseMissing('articles', ['id' => $article->id]);
         $this->assertDatabaseMissing('comments', ['id' => $comment->id]);
     }
