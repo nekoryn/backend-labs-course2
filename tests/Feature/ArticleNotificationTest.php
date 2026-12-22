@@ -35,12 +35,13 @@ class ArticleNotificationTest extends TestCase
         $otherUser = User::factory()->for($readerRole, 'role')->create();
 
         $this->actingAs($moderator)
-            ->post(route('articles.store'), [
+            ->postJson(route('articles.store'), [
                 'title' => 'Новая статья с уведомлением',
                 'content' => 'Содержимое статьи',
                 'is_published' => '1',
             ])
-            ->assertRedirect(route('articles.index'));
+            ->assertOk()
+            ->assertJson(['success' => 'Статья успешно создана!']);
 
         $article = Article::where('title', 'Новая статья с уведомлением')->firstOrFail();
 
@@ -64,8 +65,9 @@ class ArticleNotificationTest extends TestCase
         $reader = User::factory()->for(Role::factory(), 'role')->create();
 
         $this->actingAs($this->moderator())
-            ->post(route('articles.store'), ['title' => 'Без содержимого'])
-            ->assertSessionHasErrors('content');
+            ->postJson(route('articles.store'), ['title' => 'Без содержимого'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('content');
 
         $this->actingAs($reader)
             ->post(route('articles.store'), [
@@ -77,7 +79,7 @@ class ArticleNotificationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_header_lists_unread_notifications_and_link_marks_one_as_read(): void
+    public function test_notification_link_returns_article_json_and_marks_notification_as_read(): void
     {
         $readerRole = Role::factory()->create();
         $reader = User::factory()->for($readerRole, 'role')->create();
@@ -89,11 +91,9 @@ class ArticleNotificationTest extends TestCase
         $reader->notify(new NewArticleNotification($article));
         $reader->notify(new NewArticleNotification($secondArticle));
 
-        $page = $this->actingAs($reader)->get(route('articles.show', $article));
-        $page->assertOk()
-            ->assertSee('Уведомления')
-            ->assertSee('Статья из уведомления')
-            ->assertSee('Второе уведомление');
+        $this->actingAs($reader)->getJson(route('articles.show', $article))
+            ->assertOk()
+            ->assertJsonPath('article.title', 'Статья из уведомления');
 
         $notification = $reader->unreadNotifications()
             ->where('data->article_id', $article->id)
