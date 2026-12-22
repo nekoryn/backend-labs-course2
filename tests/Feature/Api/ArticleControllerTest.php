@@ -22,7 +22,7 @@ class ArticleControllerTest extends TestCase
     {
         Article::factory()->count(2)->create(['title' => 'Публичная статья']);
 
-        $this->getJson(route('articles.index'))
+        $this->getJson(route('api.articles.index'))
             ->assertOk()
             ->assertJsonPath('articles.total', 2)
             ->assertJsonPath('articles.data.0.title', 'Публичная статья');
@@ -35,7 +35,7 @@ class ArticleControllerTest extends TestCase
             'content' => 'Текст API статьи',
         ]);
 
-        $this->getJson(route('articles.show', $article))
+        $this->getJson(route('api.articles.show', $article))
             ->assertOk()
             ->assertJsonPath('article.id', $article->id)
             ->assertJsonPath('article.title', 'Заголовок API статьи')
@@ -46,11 +46,11 @@ class ArticleControllerTest extends TestCase
     {
         $article = Article::factory()->create();
 
-        $this->postJson(route('articles.store'), [])->assertUnauthorized();
-        $this->getJson(route('articles.create'))->assertUnauthorized();
-        $this->getJson(route('articles.edit', $article))->assertUnauthorized();
-        $this->putJson(route('articles.update', $article), [])->assertUnauthorized();
-        $this->deleteJson(route('articles.destroy', $article))->assertUnauthorized();
+        $this->postJson(route('api.articles.store'), [])->assertUnauthorized();
+        $this->getJson(route('api.articles.create'))->assertUnauthorized();
+        $this->getJson(route('api.articles.edit', $article))->assertUnauthorized();
+        $this->putJson(route('api.articles.update', $article), [])->assertUnauthorized();
+        $this->deleteJson(route('api.articles.destroy', $article))->assertUnauthorized();
     }
 
     public function test_create_and_store_return_403_for_reader(): void
@@ -58,8 +58,8 @@ class ArticleControllerTest extends TestCase
         $reader = User::factory()->for(Role::factory(), 'role')->create();
         $token = $reader->createToken('auth_token')->plainTextToken;
 
-        $this->withToken($token)->getJson(route('articles.create'))->assertForbidden();
-        $this->withToken($token)->postJson(route('articles.store'), [
+        $this->withToken($token)->getJson(route('api.articles.create'))->assertForbidden();
+        $this->withToken($token)->postJson(route('api.articles.store'), [
             'title' => 'Статья читателя',
             'content' => 'Недопустимый контент',
         ])->assertForbidden()->assertJson(['message' => 'Создавать статьи может только модератор.']);
@@ -77,7 +77,7 @@ class ArticleControllerTest extends TestCase
         Event::fake([NewArticleEvent::class]);
         Notification::fake();
 
-        $response = $this->withToken($token)->postJson(route('articles.store'), [
+        $response = $this->withToken($token)->postJson(route('api.articles.store'), [
             'title' => 'Новая API статья',
             'content' => 'Содержимое новой API статьи',
             'is_published' => true,
@@ -101,7 +101,7 @@ class ArticleControllerTest extends TestCase
         Event::fake([NewArticleEvent::class]);
         Notification::fake();
 
-        $this->withToken($token)->postJson(route('articles.store'), ['title' => 'Без текста'])
+        $this->withToken($token)->postJson(route('api.articles.store'), ['title' => 'Без текста'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('content');
 
@@ -117,11 +117,11 @@ class ArticleControllerTest extends TestCase
         $article = Article::factory()->create(['title' => 'Старый заголовок']);
         $token = $moderator->createToken('auth_token')->plainTextToken;
 
-        $this->withToken($token)->getJson(route('articles.edit', $article))
+        $this->withToken($token)->getJson(route('api.articles.edit', $article))
             ->assertOk()
             ->assertJsonPath('article.title', 'Старый заголовок');
 
-        $this->withToken($token)->putJson(route('articles.update', $article), [
+        $this->withToken($token)->putJson(route('api.articles.update', $article), [
             'title' => 'Обновлённый заголовок',
             'content' => 'Обновлённый текст',
         ])
@@ -141,7 +141,7 @@ class ArticleControllerTest extends TestCase
         $article = Article::factory()->create();
         $token = $moderator->createToken('auth_token')->plainTextToken;
 
-        $this->withToken($token)->deleteJson(route('articles.destroy', $article))
+        $this->withToken($token)->deleteJson(route('api.articles.destroy', $article))
             ->assertOk()
             ->assertJson(['success' => 'Статья успешно удалена!']);
 
