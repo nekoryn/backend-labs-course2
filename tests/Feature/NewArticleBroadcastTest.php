@@ -70,6 +70,7 @@ class NewArticleBroadcastTest extends TestCase
             ->post(route('articles.store'), [
                 'title' => 'Постановка рассылки в очередь',
                 'content' => 'Содержимое статьи',
+                'is_published' => '1',
             ])
             ->assertRedirect(route('articles.index'));
 

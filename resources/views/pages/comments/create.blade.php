@@ -6,11 +6,11 @@
     <title>Новый комментарий — Fresh News</title>
     @vite('resources/css/app.css')
 </head>
-<body class="h-full flex flex-col min-h-screen bg-base-100 text-base-content">
+<body class="flex min-h-screen flex-col bg-base-100 text-base-content">
     <x-header></x-header>
 
-    <main class="flex-1 flex items-center justify-center p-4">
-        <div class="bg-base-300 p-6 sm:p-8 w-full max-w-lg rounded-2xl shadow-lg border border-base-300/50">
+    <main class="flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
+        <div class="w-full max-w-lg rounded-2xl border border-base-content/10 bg-base-200 p-5 sm:p-8">
             <h1 class="text-2xl font-bold tracking-tight mb-1">Новый комментарий</h1>
             <p class="text-base-content/70 text-sm mb-6">{{ $article->title }}</p>
 
@@ -30,14 +30,14 @@
                 <div>
                     <label for="content" class="block text-sm font-medium mb-1.5">Текст комментария</label>
                     <textarea id="content" name="content" rows="5" required
-                              class="w-full px-4 py-2.5 rounded-xl bg-base-100 border border-base-300/50 focus:outline-none focus:ring-2 focus:ring-primary text-sm">{{ old('content') }}</textarea>
+                              class="w-full rounded-xl border border-base-content/15 bg-base-100 px-4 py-2.5 text-sm text-base-content transition-colors focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none">{{ old('content') }}</textarea>
                 </div>
 
                 <div class="pt-2 flex gap-3">
-                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-primary text-primary-content hover:opacity-90 font-medium text-sm transition-all shadow-md">
+                    <button type="submit" class="flex-1 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-content transition-colors hover:bg-primary/90">
                         Сохранить
                     </button>
-                    <a href="{{ route('articles.comments.index', $article) }}" class="py-2.5 px-4 rounded-xl bg-base-100 hover:bg-base-100/80 font-medium text-sm text-center transition-all">
+                    <a href="{{ route('articles.comments.index', $article) }}" class="rounded-xl border border-base-content/10 bg-base-300/50 px-4 py-2.5 text-center text-sm font-medium text-base-content/85 transition-colors hover:bg-base-300 hover:text-base-content">
                         Отмена
                     </a>
                 </div>

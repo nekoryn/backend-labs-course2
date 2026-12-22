@@ -6,7 +6,7 @@
         aria-modal="true"
         @click.self="close"
     >
-        <div class="w-full max-w-md rounded-2xl bg-base-300 p-6 text-base-content shadow-2xl border border-base-content/10">
+        <div class="w-full max-w-md rounded-2xl bg-base-200 p-6 text-base-content shadow-2xl border border-base-content/10">
             <div class="flex items-start justify-between gap-4 mb-4">
                 <h3 class="text-xl font-bold">Новая статья!</h3>
                 <button
@@ -29,14 +29,14 @@
             <div class="flex justify-end gap-3">
                 <button
                     type="button"
-                    class="px-4 py-2 rounded-xl bg-base-100 hover:bg-base-100/70 text-sm font-medium transition-all"
+                    class="px-4 py-2 rounded-xl border border-base-content/10 bg-base-100 hover:bg-base-300 text-sm font-medium transition-colors"
                     @click="close"
                 >
                     Закрыть
                 </button>
                 <a
                     :href="`/articles/${article.id}`"
-                    class="px-4 py-2 rounded-xl bg-primary text-primary-content hover:opacity-90 text-sm font-medium transition-all"
+                    class="px-4 py-2 rounded-xl bg-primary text-primary-content hover:bg-primary/90 text-sm font-medium transition-colors"
                 >
                     Читать
                 </a>

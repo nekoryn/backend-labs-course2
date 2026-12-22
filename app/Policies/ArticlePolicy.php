@@ -15,7 +15,13 @@ class ArticlePolicy
 
     public function view(?User $user, Article $article): Response
     {
-        return Response::allow();
+        if ($user?->isModerator()) {
+            return Response::allow();
+        }
+
+        return $article->is_published
+            ? Response::allow()
+            : Response::denyAsNotFound();
     }
 
     public function create(User $user): Response

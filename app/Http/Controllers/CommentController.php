@@ -13,6 +13,7 @@ class CommentController extends Controller
 {
     public function index(Article $article): View
     {
+        Gate::authorize('view', $article);
         Gate::authorize('viewAny', Comment::class);
 
         $comments = $article->comments()->approved()->with('author')->latest()->paginate(10);
@@ -22,6 +23,7 @@ class CommentController extends Controller
 
     public function create(Article $article): View
     {
+        Gate::authorize('view', $article);
         Gate::authorize('create-comment');
 
         return view('pages.comments.create', compact('article'));
@@ -29,6 +31,7 @@ class CommentController extends Controller
 
     public function store(Request $request, Article $article): RedirectResponse
     {
+        Gate::authorize('view', $article);
         Gate::authorize('create-comment');
 
         $validated = $request->validate([
@@ -47,6 +50,7 @@ class CommentController extends Controller
 
     public function show(Article $article, Comment $comment): View
     {
+        Gate::authorize('view', $article);
         Gate::authorize('view', $comment);
 
         $comment->load('author');
@@ -56,6 +60,7 @@ class CommentController extends Controller
 
     public function edit(Article $article, Comment $comment): View
     {
+        Gate::authorize('view', $article);
         Gate::authorize('update', $comment);
 
         return view('pages.comments.edit', compact('article', 'comment'));
@@ -63,6 +68,7 @@ class CommentController extends Controller
 
     public function update(Request $request, Article $article, Comment $comment): RedirectResponse
     {
+        Gate::authorize('view', $article);
         Gate::authorize('update', $comment);
 
         $validated = $request->validate([
@@ -78,6 +84,7 @@ class CommentController extends Controller
 
     public function destroy(Article $article, Comment $comment): RedirectResponse
     {
+        Gate::authorize('view', $article);
         Gate::authorize('delete', $comment);
 
         $comment->delete();

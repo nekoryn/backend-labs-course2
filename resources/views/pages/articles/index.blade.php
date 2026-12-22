@@ -6,49 +6,53 @@
     <title>Новости — Fresh News</title>
     @vite('resources/css/app.css')
 </head>
-<body class="h-full flex flex-col min-h-screen bg-base-100 text-base-content">
+<body class="flex min-h-screen flex-col bg-base-100 text-base-content">
     <x-header></x-header>
 
-    <main class="flex-1 p-4 sm:p-8 max-w-4xl mx-auto w-full">
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Список новостей</h1>
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Список новостей</h1>
+                <p class="mt-1 text-sm text-base-content/60">Свежие публикации и материалы редакции</p>
+            </div>
             @can('create', App\Models\Article::class)
-                <a href="{{ route('articles.create') }}" class="px-4 py-2 rounded-xl bg-primary text-primary-content hover:opacity-90 font-medium text-sm transition-all shadow-md">
+                <a href="{{ route('articles.create') }}" class="shrink-0 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-content transition-colors hover:bg-primary/90">
                     + Добавить новость
                 </a>
             @endcan
         </div>
 
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-xl bg-success/10 border border-success/25 text-success text-sm">
+        @if (session('success'))
+            <div class="mb-6 rounded-xl border border-success/25 bg-success/10 p-4 text-sm text-success">
                 {{ session('success') }}
             </div>
         @endif
-        
+
         <div class="space-y-4">
             @forelse ($articles as $article)
-                <div class="bg-base-300 p-5 rounded-2xl shadow-lg border border-base-300/50 flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-start gap-4 mb-2">
-                            <h2 class="text-xl font-semibold">
-                                <a href="{{ route('articles.show', $article) }}" class="hover:text-primary transition-colors">{{ $article->title }}</a>
-                            </h2>
-                            <span class="text-xs px-2.5 py-1 rounded-lg {{ $article->is_published ? 'bg-success/20 text-success' : 'bg-warning/20 text-warning' }}">
-                                {{ $article->is_published ? 'Опубликовано' : 'Черновик' }}
-                            </span>
-                        </div>
-                        <p class="text-base-content/80 text-sm sm:text-base mb-4 line-clamp-2">{{ $article->content }}</p>
+                <article class="rounded-2xl border border-base-content/10 bg-base-200 p-5 transition-colors hover:border-base-content/20 sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <h2 class="min-w-0 flex-1 text-lg leading-snug font-semibold break-words sm:text-xl">
+                            <a href="{{ route('articles.show', $article) }}" class="transition-colors hover:text-primary">{{ $article->title }}</a>
+                        </h2>
+                        <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap {{ $article->is_published ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning' }}">
+                            {{ $article->is_published ? 'Опубликовано' : 'Черновик' }}
+                        </span>
                     </div>
+                    <p class="mt-2.5 mb-4 line-clamp-2 text-sm leading-relaxed break-words text-base-content/70 sm:text-base">{{ $article->content }}</p>
 
-                    <div class="flex justify-between items-center pt-3 border-t border-base-content/10">
-                        <span class="text-xs text-base-content/50">{{ $article->created_at->format('d.m.Y H:i') }}</span>
-                        
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('articles.comments.index', $article) }}" class="px-3 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-medium transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-base-content/10 pt-3.5">
+                        <time class="text-xs text-base-content/50">{{ $article->created_at->format('d.m.Y H:i') }}</time>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a href="{{ route('articles.show', $article) }}" class="rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/20">
+                                Читать
+                            </a>
+                            <a href="{{ route('articles.comments.index', $article) }}" class="rounded-lg bg-base-300/50 px-3 py-1.5 text-xs font-medium text-base-content/85 transition-colors hover:bg-base-300 hover:text-base-content">
                                 Комментарии
                             </a>
                             @can('update', $article)
-                                <a href="{{ route('articles.edit', $article) }}" class="px-3 py-1 rounded-lg bg-base-100/70 hover:bg-base-100 text-xs font-medium transition-all">
+                                <a href="{{ route('articles.edit', $article) }}" class="rounded-lg bg-base-300/50 px-3 py-1.5 text-xs font-medium text-base-content/85 transition-colors hover:bg-base-300 hover:text-base-content">
                                     Редактировать
                                 </a>
                             @endcan
@@ -56,21 +60,20 @@
                                 <form action="{{ route('articles.destroy', $article) }}" method="POST" onsubmit="return confirm('Точно удалить эту статью?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="px-3 py-1 rounded-lg bg-error/10 hover:bg-error hover:text-error-content text-error text-xs font-medium transition-all">
+                                    <button type="submit" class="rounded-lg bg-error/10 px-3 py-1.5 text-xs font-medium text-error transition-colors hover:bg-error hover:text-error-content">
                                         Удалить
                                     </button>
                                 </form>
                             @endcan
                         </div>
                     </div>
-                </div>
+                </article>
             @empty
-                <p class="text-base-content/70 text-center py-8">Новостей пока нет.</p>
+                <p class="rounded-2xl border border-base-content/10 bg-base-200 py-12 text-center text-base-content/60">Новостей пока нет.</p>
             @endforelse
         </div>
 
-        {{-- Пагинация (стандартные стили Tailwind пагинации Laravel) --}}
-        <div class="mt-6">
+        <div class="mt-8">
             {{ $articles->links() }}
         </div>
     </main>

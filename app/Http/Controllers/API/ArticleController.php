@@ -16,13 +16,20 @@ use Illuminate\Support\Facades\Notification;
 
 class ArticleController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        Gate::authorize('viewAny', Article::class);
+        $user = $request->user('sanctum') ?? $request->user();
+        Gate::forUser($user)->authorize('viewAny', Article::class);
 
-        $page = request()->integer('page', 1);
-        $articles = Cache::remember("articles_page_{$page}", 3600, fn () => Article::latest()->paginate(5));
-        $articles->withPath(request()->url())->withQueryString();
+        $page = $request->integer('page', 1);
+        $canViewDrafts = $user?->isModerator() ?? false;
+        $cacheKey = $this->articlesPageCacheKey($page, $canViewDrafts);
+
+        $articles = Cache::remember($cacheKey, 3600, fn () => Article::query()
+            ->when(! $canViewDrafts, fn ($query) => $query->where('is_published', true))
+            ->latest()
+            ->paginate(5));
+        $articles->withPath($request->url())->withQueryString();
 
         return response(compact('articles'));
     }
@@ -50,21 +57,23 @@ class ArticleController extends Controller
         ]);
 
         VeryLongJob::dispatch($article);
-        NewArticleEvent::dispatch($article);
 
-        $readers = User::where('id', '!=', $request->user()->id)->get();
-        Notification::send($readers, new NewArticleNotification($article));
+        if ($article->is_published) {
+            NewArticleEvent::dispatch($article);
 
-        for ($page = 1; $page <= 100; $page++) {
-            Cache::forget("articles_page_{$page}");
+            $readers = User::where('id', '!=', $request->user()->id)->get();
+            Notification::send($readers, new NewArticleNotification($article));
         }
+
+        $this->clearArticlesPageCache();
 
         return response(['success' => 'Статья успешно создана!']);
     }
 
-    public function show(Article $article): Response
+    public function show(Request $request, Article $article): Response
     {
-        Gate::authorize('view', $article);
+        $user = $request->user('sanctum') ?? $request->user();
+        Gate::forUser($user)->authorize('view', $article);
 
         $article = Cache::rememberForever("article_{$article->id}", fn () => Article::with('comments')->findOrFail($article->id));
 
@@ -107,5 +116,20 @@ class ArticleController extends Controller
         Cache::flush();
 
         return response(['success' => 'Статья успешно удалена!']);
+    }
+
+    private function articlesPageCacheKey(int $page, bool $canViewDrafts): string
+    {
+        $visibility = $canViewDrafts ? 'moderator' : 'public';
+
+        return "articles_page_{$visibility}_{$page}";
+    }
+
+    private function clearArticlesPageCache(): void
+    {
+        for ($page = 1; $page <= 100; $page++) {
+            Cache::forget($this->articlesPageCacheKey($page, false));
+            Cache::forget($this->articlesPageCacheKey($page, true));
+        }
     }
 }
