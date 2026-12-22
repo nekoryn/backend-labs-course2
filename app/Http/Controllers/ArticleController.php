@@ -10,6 +10,7 @@ use App\Notifications\NewArticleNotification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 
@@ -19,7 +20,9 @@ class ArticleController extends Controller
     {
         Gate::authorize('viewAny', Article::class);
 
-        $articles = Article::latest()->paginate(5);
+        $page = request()->integer('page', 1);
+        $articles = Cache::remember("articles_page_{$page}", 3600, fn () => Article::latest()->paginate(5));
+        $articles->withPath(request()->url())->withQueryString();
 
         return view('pages.articles.index', compact('articles'));
     }
@@ -52,12 +55,18 @@ class ArticleController extends Controller
         $readers = User::where('id', '!=', $request->user()->id)->get();
         Notification::send($readers, new NewArticleNotification($article));
 
+        for ($page = 1; $page <= 100; $page++) {
+            Cache::forget("articles_page_{$page}");
+        }
+
         return redirect()->route('articles.index')->with('success', 'Статья успешно создана!');
     }
 
     public function show(Article $article): View
     {
         Gate::authorize('view', $article);
+
+        $article = Cache::rememberForever("article_{$article->id}", fn () => Article::with('comments')->findOrFail($article->id));
 
         return view('pages.articles.show', compact('article'));
     }
@@ -84,6 +93,8 @@ class ArticleController extends Controller
             'is_published' => $request->has('is_published'),
         ]);
 
+        Cache::flush();
+
         return redirect()->route('articles.index')->with('success', 'Статья успешно обновлена!');
     }
 
@@ -92,6 +103,8 @@ class ArticleController extends Controller
         Gate::authorize('delete', $article);
 
         $article->delete();
+
+        Cache::flush();
 
         return redirect()->route('articles.index')->with('success', 'Статья успешно удалена!');
     }
