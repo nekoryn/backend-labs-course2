@@ -6,10 +6,14 @@ services:
       - .:/var/www/html
       - vendor:/var/www/html/vendor
     ports:
-      - "8000:8000"
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      PUSHER_HOST: ${PUSHER_DOCKER_HOST:-soketi}
     depends_on:
       db:
         condition: service_healthy
+      soketi:
+        condition: service_started
     init: true
 
   worker:
@@ -19,10 +23,24 @@ services:
       - .:/var/www/html
       - vendor:/var/www/html/vendor
     command: ["php", "artisan", "queue:work", "database", "--queue=default", "--sleep=3", "--tries=3", "--timeout=60"]
+    environment:
+      PUSHER_HOST: ${PUSHER_DOCKER_HOST:-soketi}
     depends_on:
       db:
         condition: service_healthy
+      soketi:
+        condition: service_started
     init: true
+    restart: unless-stopped
+
+  soketi:
+    image: quay.io/soketi/soketi:1.4-16-debian
+    ports:
+      - "6001:6001"
+    environment:
+      SOKETI_DEFAULT_APP_ID: local-app
+      SOKETI_DEFAULT_APP_KEY: local-key
+      SOKETI_DEFAULT_APP_SECRET: local-secret
     restart: unless-stopped
 
   db:
